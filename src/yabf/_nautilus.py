@@ -2,8 +2,7 @@
 
 nautilus 1.0.6 rewrites its HDF5 checkpoint in place: ``Sampler.write`` replaces the
 file, and ``Sampler.write_shell_update`` edits it. A kill during either can leave no
-usable checkpoint, and the run is lost; in tests of the 21cmMC v2 plan (M0.3,
-21cmfast/21CMMC#96), 3 of 13 kills did. Here both write to a temporary file, which is
+usable checkpoint, and the run is lost. Here both write to a temporary file, which is
 flushed to disk and then renamed over the checkpoint. A rename is atomic on POSIX, so
 a kill at any moment leaves either the previous checkpoint or the new one.
 

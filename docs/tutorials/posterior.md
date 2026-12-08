@@ -248,12 +248,12 @@ data very badly, which is why we need a sampler to find the region of good fits.
 
 We now explore the posterior with a sampler. A posterior gives a sampler what it
 needs: `ndim`, `names`, `log_prior`, `prior_transform`, `log_likelihood` and
-`log_posterior`, each for one point or a batch of them. {mod}`yabf.sampling` drives
-common samplers with these. Here we use {func}`~yabf.sampling.run_emcee`, which runs
+`log_posterior`. {mod}`yabf.sampling` drives
+common samplers using this information. Here we use {func}`~yabf.sampling.run_emcee`, which runs
 [emcee](https://emcee.readthedocs.io), an MCMC sampler, evaluating all its walkers as
 one batch. It returns {class}`~yabf.sampling.Samples`: the points, with the
 log-likelihood, the log prior and the derived outputs of each. The derived outputs are
-stored as arrays of their values, so the signal at each sample comes with the chain,
+stored as arrays, so the signal at each sample point is stored alongside the chain,
 and we do not have to compute it again later:
 
 ```{code-cell} python
