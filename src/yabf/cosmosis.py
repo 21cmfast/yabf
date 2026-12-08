@@ -2,7 +2,7 @@
 
 `CosmoSIS <https://cosmosis.readthedocs.io>`_ drives many samplers (nautilus,
 MultiNest, PolyChord, emcee, ...) the same way, with resume and MPI. It evaluates
-one point per call: for batched stages, such as an emulator on a GPU, use
+one point per call: for batched (vectorized) stages, such as an emulator on a GPU, use
 :mod:`yabf.sampling` instead. Both return :class:`~yabf.sampling.Samples`.
 
 CosmoSIS samples the unit hypercube, and each point is mapped to the parameters by
@@ -237,7 +237,7 @@ _LAUNCHED_BY_MPI = (
 
 
 def _rank() -> tuple[int, int]:
-    """Return the MPI rank of this process and the number of ranks: (0, 1) alone.
+    """Return the MPI rank of this process and the number of ranks.
 
     MPI is only initialised (by importing mpi4py) when the process was started by an
     MPI launcher, or mpi4py is already in use: initialising it in a serial process

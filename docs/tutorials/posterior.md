@@ -360,7 +360,7 @@ mpirun -n 64 python -m mpi4py run.py
 ```
 
 The first process drives the sampler and gets the samples; the others compute the
-posterior, and get None. Calling `run` again with `resume=True` continues from the
+posterior. Calling `run` again with `resume=True` continues from the
 last checkpoint in the output directory.
 
 ## Several data sets
