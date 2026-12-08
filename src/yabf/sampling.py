@@ -51,9 +51,48 @@ def _readonly_mapping(value: Mapping[Output, ArrayLike]) -> dict[Output, np.ndar
     return {k: _readonly(v) for k, v in value.items()}
 
 
+def _one_row_per_sample(
+    instance: Samples, attribute: attrs.Attribute, value: np.ndarray
+) -> None:
+    """Check that the points have one column per parameter."""
+    if value.shape != (len(value), len(instance.names)):
+        raise ValueError(
+            f"points must have shape (n, {len(instance.names)}), got {value.shape}."
+        )
+
+
+def _check_length(what: object, value: np.ndarray, n: int) -> None:
+    """Check that an array has one entry for each of ``n`` samples."""
+    if len(value) != n:
+        raise ValueError(f"{what} has {len(value)} entries for {n} samples.")
+
+
+def _one_per_sample(
+    instance: Samples, attribute: attrs.Attribute, value: np.ndarray
+) -> None:
+    """Check that an array has one entry per sample."""
+    _check_length(attribute.name, value, len(instance.points))
+
+
+def _each_one_per_sample(
+    instance: Samples, attribute: attrs.Attribute, value: Mapping[Output, np.ndarray]
+) -> None:
+    """Check that each derived output has one entry per sample."""
+    for output, array in value.items():
+        _check_length(output, array, len(instance.points))
+
+
+def _sums_to_one(
+    instance: Samples, attribute: attrs.Attribute, value: np.ndarray
+) -> None:
+    """Check that the weights sum to one."""
+    if not np.isclose(value.sum(), 1.0):
+        raise ValueError("The weights must sum to one.")
+
+
 @attrs.frozen(eq=False)
 class Samples:
-    """Weighted samples of a posterior, with what was computed at each.
+    """Weighted samples of a posterior.
 
     Parameters
     ----------
@@ -83,34 +122,21 @@ class Samples:
     """
 
     names: tuple[str, ...] = attrs.field(converter=tuple)
-    points: np.ndarray = attrs.field(converter=_readonly)
-    weights: np.ndarray = attrs.field(converter=_readonly)
-    log_likelihood: np.ndarray = attrs.field(converter=_readonly)
-    log_prior: np.ndarray = attrs.field(converter=_readonly)
-    derived: dict[Output, np.ndarray] = attrs.field(converter=_readonly_mapping)
+    points: np.ndarray = attrs.field(converter=_readonly, validator=_one_row_per_sample)
+    weights: np.ndarray = attrs.field(
+        converter=_readonly, validator=[_one_per_sample, _sums_to_one]
+    )
+    log_likelihood: np.ndarray = attrs.field(
+        converter=_readonly, validator=_one_per_sample
+    )
+    log_prior: np.ndarray = attrs.field(converter=_readonly, validator=_one_per_sample)
+    derived: dict[Output, np.ndarray] = attrs.field(
+        converter=_readonly_mapping, validator=_each_one_per_sample
+    )
     n_effective: float
     log_evidence: float | None = None
     finished: bool = True
     sampler: str = ""
-
-    def __attrs_post_init__(self) -> None:
-        """Check that every array has one entry per sample."""
-        n = len(self.points)
-        if self.points.shape != (n, len(self.names)):
-            raise ValueError(
-                f"points must have shape (n, {len(self.names)}), got "
-                f"{self.points.shape}."
-            )
-        for what, value in [
-            ("weights", self.weights),
-            ("log_likelihood", self.log_likelihood),
-            ("log_prior", self.log_prior),
-            *self.derived.items(),
-        ]:
-            if len(value) != n:
-                raise ValueError(f"{what} has {len(value)} entries for {n} samples.")
-        if not np.isclose(self.weights.sum(), 1.0):
-            raise ValueError("The weights must sum to one.")
 
     @property
     def mean(self) -> np.ndarray:
