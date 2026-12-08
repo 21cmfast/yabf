@@ -71,7 +71,7 @@ g.triangle_plot(
 )
 ```
 
-A test needs a number rather than a plot. The mean of `n_eff` effective samples has a
+The mean of `n_eff` effective samples has a
 standard error of `σ / √n_eff`, where `σ` is the posterior standard deviation; for
 MCMC, `n_effective` is the number of samples divided by the autocorrelation time. So
 the error of each mean, in units of its standard error, should be of order one:
